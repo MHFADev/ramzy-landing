@@ -1,0 +1,131 @@
+:root {
+  color-scheme: light;
+
+  --banana: #ffc400;
+  --near-black: #111111;
+  --cream: #fffbeb;
+  --orange: #ff8a3d;
+  --stem: #92400e;
+  --white: #ffffff;
+
+  --ok: #16a34a;
+  --warn: #ff8a3d;
+
+  --bg: #fffbeb;
+  --bg-tint: #fff1b8;
+  --surface: #ffffff;
+  --ink: #111111;
+  --ink-muted: #57524a;
+  --line: #e3dbbd;
+  --line-strong: #111111;
+  --label: #92400e;
+  --accent: #ffc400;
+  --accent-ink: #111111;
+  --focus: #111111;
+
+  --band-bg: #111111;
+  --band-ink: #fffbeb;
+  --band-muted: #cfc8ad;
+  --band-line: #38352b;
+
+  --hero-block: #ffc400;
+  --hero-block-ink: #111111;
+  --phone-frame: #111111;
+
+  --panel-dark-bg: #111111;
+  --panel-dark-ink: #fffbeb;
+  --panel-dark-muted: #cfc8ad;
+  --panel-dark-line: #38352b;
+  --panel-dark-surface: #1c1b17;
+
+  --panel-yellow-bg: #ffc400;
+  --panel-yellow-ink: #111111;
+  --panel-yellow-muted: #3d3410;
+  --panel-yellow-surface: #fffbeb;
+  --panel-yellow-line: #111111;
+
+  --cta-bg: #111111;
+  --cta-ink: #fffbeb;
+  --cta-muted: #cfc8ad;
+  --cta-line: #38352b;
+
+  --font: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+
+  --fs-xs: 0.8125rem;
+  --fs-sm: 0.9375rem;
+  --fs-base: 1.0625rem;
+  --fs-lg: 1.25rem;
+  --fs-xl: 1.5rem;
+  --fs-2xl: clamp(1.75rem, 3.2vw, 2.25rem);
+  --fs-3xl: clamp(2.1rem, 4.6vw, 3.5rem);
+  --fs-4xl: clamp(2.5rem, 6vw, 4.75rem);
+  --fs-display: clamp(3.5rem, 11vw, 8.5rem);
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4.5rem;
+  --space-9: clamp(4.5rem, 10vw, 8rem);
+
+  --radius-s: 8px;
+  --radius-m: 16px;
+  --radius-l: 28px;
+
+  --gutter: clamp(1rem, 4vw, 2.5rem);
+  --maxw: 1240px;
+
+  --ease: cubic-bezier(0.22, 0.7, 0.2, 1);
+  --nav-h: 56px;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --bg: #0f0f0d;
+  --bg-tint: #1f1a09;
+  --surface: #181815;
+  --ink: #fffbeb;
+  --ink-muted: #b9b29b;
+  --line: #2f2c24;
+  --line-strong: #fffbeb;
+  --label: #ffc400;
+  --accent: #ffc400;
+  --accent-ink: #111111;
+  --focus: #ffc400;
+
+  --band-bg: #1f1a09;
+  --band-ink: #fffbeb;
+  --band-muted: #c9c1a5;
+  --band-line: #4a3f14;
+
+  --hero-block: #2a2310;
+  --hero-block-ink: #fffbeb;
+  --phone-frame: #000000;
+
+  --panel-dark-bg: #1a1916;
+  --panel-dark-ink: #fffbeb;
+  --panel-dark-muted: #b9b29b;
+  --panel-dark-line: #36332a;
+  --panel-dark-surface: #23211c;
+
+  --panel-yellow-bg: #2a2310;
+  --panel-yellow-ink: #fffbeb;
+  --panel-yellow-muted: #cfc4a0;
+  --panel-yellow-surface: #181815;
+  --panel-yellow-line: #5c4a0c;
+
+  --cta-bg: #1a1810;
+  --cta-ink: #fffbeb;
+  --cta-muted: #c9c1a5;
+  --cta-line: #4a3f14;
+}
+
+@media (max-width: 639px) {
+  :root {
+    --fs-display: clamp(3.5rem, 17vw, 4.5rem);
+  }
+}

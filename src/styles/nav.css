@@ -1,0 +1,267 @@
+.nav-wrap {
+  position: fixed;
+  inset: 12px 0 auto 0;
+  z-index: 50;
+  pointer-events: none;
+}
+
+.nav,
+.mobile-menu {
+  pointer-events: auto;
+  width: min(var(--maxw), 100% - var(--gutter) * 2);
+  margin-inline: auto;
+  background: var(--panel-dark-bg);
+  color: var(--panel-dark-ink);
+  border: 1px solid var(--panel-dark-line);
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: var(--nav-h);
+  padding: 0 6px 0 14px;
+  border-radius: 999px;
+}
+
+.nav__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  font-size: 1.125rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+
+.nav__brand img {
+  border-radius: 9px;
+}
+
+.nav__links {
+  display: none;
+  gap: 2px;
+  margin-left: 0.75rem;
+}
+
+.nav__links a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  color: var(--panel-dark-muted);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  text-decoration: none;
+  border-radius: 999px;
+  transition: color 160ms var(--ease);
+}
+
+.nav__links a::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 5px;
+  width: 18px;
+  height: 3px;
+  margin-left: -9px;
+  background: var(--accent);
+  border-radius: 2px;
+  transform: scaleX(0);
+  transition: transform 220ms var(--ease);
+}
+
+.nav__links a:hover {
+  color: var(--panel-dark-ink);
+}
+
+.nav__links a[aria-current='location'] {
+  color: var(--panel-dark-ink);
+}
+
+.nav__links a[aria-current='location']::after {
+  transform: scaleX(1);
+}
+
+.nav__actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 44px;
+  height: 44px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 999px;
+  color: inherit;
+  transition:
+    background-color 160ms var(--ease),
+    transform 160ms var(--ease);
+}
+
+.icon-btn:hover {
+  background: rgb(255 251 235 / 0.12);
+}
+
+.icon-btn:active {
+  transform: scale(0.94);
+}
+
+.nav__lang {
+  padding: 0 12px;
+  font-size: var(--fs-xs);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.nav__tool {
+  display: none;
+}
+
+.nav__github {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 16px;
+  border: 1.5px solid var(--panel-dark-line);
+  border-radius: 999px;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 160ms var(--ease);
+}
+
+.nav__github:hover {
+  background: rgb(255 251 235 / 0.12);
+}
+
+.nav__download {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 18px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-radius: 999px;
+  font-size: var(--fs-sm);
+  font-weight: 800;
+  text-decoration: none;
+  transition: transform 160ms var(--ease);
+}
+
+.nav__download:hover {
+  transform: translateY(-1px);
+}
+
+.nav__download:active {
+  transform: scale(0.97);
+}
+
+.nav__download-long {
+  display: none;
+}
+
+.mobile-menu {
+  margin-top: 8px;
+  padding: 8px;
+  border-radius: 24px;
+  animation: menu-in 200ms var(--ease);
+}
+
+.mobile-menu a {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 16px;
+  border-radius: 14px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.mobile-menu a:hover {
+  background: rgb(255 251 235 / 0.1);
+}
+
+.mobile-menu a[aria-current='location'] {
+  color: var(--accent);
+}
+
+.mobile-menu__tools {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--panel-dark-line);
+}
+
+.mobile-menu__tool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  background: var(--panel-dark-surface);
+  border: 0;
+  border-radius: 14px;
+  color: inherit;
+  font-weight: 700;
+}
+
+.mobile-menu__tool:hover {
+  background: rgb(255 251 235 / 0.12);
+}
+
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+@media (min-width: 600px) {
+  .nav__tool {
+    display: inline-flex;
+  }
+
+  .nav__download-long {
+    display: inline;
+  }
+
+  .nav__download-short {
+    display: none;
+  }
+
+  .mobile-menu__tools {
+    display: none;
+  }
+}
+
+@media (min-width: 960px) {
+  .nav__links {
+    display: flex;
+  }
+
+  .nav__menu-btn,
+  .mobile-menu {
+    display: none;
+  }
+}
+
+@media (min-width: 1100px) {
+  .nav__github {
+    display: inline-flex;
+  }
+}

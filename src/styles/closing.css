@@ -1,0 +1,136 @@
+.cta {
+  position: relative;
+  padding-top: var(--space-9);
+  background: var(--cta-bg);
+  color: var(--cta-ink);
+  overflow: clip;
+}
+
+.cta__grid {
+  display: grid;
+  gap: var(--space-7);
+  align-items: center;
+}
+
+.cta__title {
+  font-size: var(--fs-4xl);
+  line-height: 0.98;
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+.cta__body {
+  max-width: 44ch;
+  margin-top: var(--space-5);
+  color: var(--cta-muted);
+  font-size: var(--fs-lg);
+}
+
+.cta__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+}
+
+.cta__art {
+  justify-self: start;
+}
+
+.cta__art img {
+  width: clamp(160px, 42vw, 300px);
+  height: auto;
+  border-radius: 22%;
+  transform: rotate(5deg);
+}
+
+.cta__wave {
+  display: block;
+  width: 100%;
+  height: 56px;
+  margin-top: var(--space-8);
+  color: var(--accent);
+}
+
+.footer {
+  padding-block: var(--space-8) var(--space-6);
+  background: var(--bg);
+}
+
+.footer__grid {
+  display: grid;
+  gap: var(--space-6);
+  padding-bottom: var(--space-6);
+  border-bottom: 1.5px solid var(--line);
+}
+
+.footer__logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: 44px;
+  font-size: var(--fs-xl);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  text-decoration: none;
+}
+
+.footer__logo img {
+  border-radius: 11px;
+}
+
+.footer__brand p {
+  max-width: 38ch;
+  margin-top: var(--space-3);
+  color: var(--ink-muted);
+  font-size: var(--fs-sm);
+}
+
+.footer__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+}
+
+.footer__links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 700;
+}
+
+.footer__meta {
+  display: grid;
+  gap: var(--space-3);
+  padding-top: var(--space-5);
+  color: var(--ink-muted);
+  font-size: var(--fs-sm);
+}
+
+.footer__meta ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem var(--space-5);
+}
+
+@media (min-width: 900px) {
+  .cta__grid {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.6fr);
+    gap: var(--space-8);
+  }
+
+  .cta__art {
+    justify-self: center;
+  }
+
+  .footer__grid {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+  }
+
+  .footer__meta {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+  }
+}
