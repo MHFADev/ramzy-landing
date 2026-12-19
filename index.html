@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ramzy | RAM Manager &amp; Focus Mode untuk Android</title>
+    <meta
+      name="description"
+      content="Ramzy adalah aplikasi Android ringan untuk mengelola RAM dan Focus Mode. APK di bawah 1 MB, tanpa iklan, tanpa tracker, open source GPL-3.0."
+    />
+    <meta name="theme-color" content="#FFC400" />
+    <meta name="color-scheme" content="light dark" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Ramzy" />
+    <meta property="og:title" content="Ramzy | RAM Manager &amp; Focus Mode untuk Android" />
+    <meta
+      property="og:description"
+      content="Ramzy adalah aplikasi Android ringan untuk mengelola RAM dan Focus Mode. APK di bawah 1 MB, tanpa iklan, tanpa tracker, open source GPL-3.0."
+    />
+    <meta property="og:image" content="./assets/brand/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Ramzy | RAM Manager &amp; Focus Mode untuk Android" />
+    <meta
+      name="twitter:description"
+      content="Ramzy adalah aplikasi Android ringan untuk mengelola RAM dan Focus Mode. APK di bawah 1 MB, tanpa iklan, tanpa tracker, open source GPL-3.0."
+    />
+    <link rel="icon" href="./favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="./assets/brand/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="64x64" href="./assets/brand/favicon-64.png" />
+    <link rel="apple-touch-icon" href="./assets/brand/apple-touch-icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    />
+    <script>
+      (function () {
+        var root = document.documentElement;
+        root.classList.add('js');
+        try {
+          var stored = localStorage.getItem('ramzy-theme');
+          var dark = stored ? stored === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+          root.dataset.theme = dark ? 'dark' : 'light';
+          var lang = localStorage.getItem('ramzy-lang');
+          if (lang === 'en' || lang === 'id') root.lang = lang;
+        } catch (error) {
+          root.dataset.theme = 'light';
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>
+      <main style="font-family: system-ui, sans-serif; max-width: 40rem; margin: 3rem auto; padding: 0 1rem; line-height: 1.6">
+        <h1>Ramzy: RAM Manager &amp; Focus Mode untuk Android</h1>
+        <p>
+          Aplikasi Android ringan untuk mengelola RAM dan Focus Mode. APK di bawah 1 MB, tanpa iklan, tanpa tracker,
+          open source GPL-3.0. Halaman ini membutuhkan JavaScript untuk tampil lengkap.
+        </p>
+        <ul>
+          <li><a href="https://github.com/MHFADev/ramzy/releases/latest">Download APK</a></li>
+          <li><a href="https://github.com/MHFADev/ramzy">GitHub</a></li>
+          <li><a href="https://saweria.co/MHFADev">Saweria</a></li>
+        </ul>
+      </main>
+    </noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
