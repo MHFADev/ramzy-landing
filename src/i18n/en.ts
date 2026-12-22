@@ -2,9 +2,9 @@ import type { Dictionary } from './id';
 
 export const en: Dictionary = {
   meta: {
-    title: 'Ramzy | RAM Manager & Focus Mode for Android',
+    title: 'Ramzy — Android RAM Manager for Slow Phones, No Root',
     description:
-      'Ramzy is a lightweight Android app for managing RAM and Focus Mode. APK under 1 MB, no ads, no trackers, open source under GPL-3.0.',
+      'Phone slowing down from full RAM? Ramzy is a free Android RAM manager & Focus Mode under 1 MB: honest measured Boost, home widget, no root needed, no ads, open source.',
   },
   common: {
     skip: 'Skip to main content',
@@ -226,7 +226,7 @@ export const en: Dictionary = {
       },
       {
         q: 'Is Ramzy safe to use?',
-        a: 'Ramzy has no ads and no trackers, everything runs locally on your device, and the code is open under GPL-3.0 so you can inspect it yourself on GitHub. Extra access such as Root or Shizuku only applies if you grant it.',
+        a: 'The app has no ads and no trackers, everything runs locally on your device, and the code is open under GPL-3.0 so you can inspect it yourself on GitHub. Extra access such as Root or Shizuku only applies if you grant it.',
       },
       {
         q: 'What is Shizuku?',
@@ -234,11 +234,19 @@ export const en: Dictionary = {
       },
       {
         q: 'Is my data sent to a server?',
-        a: 'Everything Ramzy does runs locally on your device, and the app has no trackers. Network tools such as speedtest, ping and DNS lookup do run their tests over your connection, since that is what they are for.',
+        a: 'Everything the Ramzy app does runs locally on your device, and the app has no trackers. Network tools such as speedtest, ping and DNS lookup do run their tests over your connection, since that is what they are for. This website itself uses first-party, cookieless Vercel Analytics for visit statistics.',
       },
       {
         q: 'Why is Ramzy not on the Play Store?',
         a: 'Ramzy is distributed through GitHub Releases. The developer has not given a specific reason about the Play Store, so this page does not guess. If you are curious, you can ask directly in the GitHub repository.',
+      },
+      {
+        q: 'How do I install and update Ramzy?',
+        a: 'Download the latest APK from GitHub Releases, then allow installs from your browser or file manager. Later updates come through the in-app update popup, or by installing the new APK over the old one; your data and settings stay safe because the signing key is the same.',
+      },
+      {
+        q: 'Which phones can run Ramzy?',
+        a: 'Any phone running Android 8.0 or newer. Ramzy is built light (APK under 1 MB) for low-end phones with little RAM, so it does not burden a device that is already struggling.',
       },
       {
         q: 'Are all features really free?',

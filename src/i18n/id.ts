@@ -1,8 +1,8 @@
 export const id = {
   meta: {
-    title: 'Ramzy | RAM Manager & Focus Mode untuk Android',
+    title: 'Ramzy — RAM Manager Android untuk HP Lemot, Tanpa Root',
     description:
-      'Ramzy adalah aplikasi Android ringan untuk mengelola RAM dan Focus Mode. APK di bawah 1 MB, tanpa iklan, tanpa tracker, open source GPL-3.0.',
+      'HP lemot karena RAM penuh? Ramzy: RAM manager & Focus Mode Android gratis di bawah 1 MB, Boost terukur jujur, widget beranda, tanpa root, tanpa iklan, open source.',
   },
   common: {
     skip: 'Lewati ke konten utama',
@@ -224,7 +224,7 @@ export const id = {
       },
       {
         q: 'Apakah Ramzy aman digunakan?',
-        a: 'Ramzy tanpa iklan dan tanpa tracker, semua prosesnya berlangsung lokal di perangkat, dan kodenya terbuka di bawah lisensi GPL-3.0 sehingga bisa kamu periksa sendiri di GitHub. Akses tambahan seperti Root atau Shizuku hanya aktif kalau kamu memberikannya.',
+        a: 'Aplikasinya tanpa iklan dan tanpa tracker, semua prosesnya berlangsung lokal di perangkat, dan kodenya terbuka di bawah lisensi GPL-3.0 sehingga bisa kamu periksa sendiri di GitHub. Akses tambahan seperti Root atau Shizuku hanya aktif kalau kamu memberikannya.',
       },
       {
         q: 'Apa itu Shizuku?',
@@ -232,11 +232,19 @@ export const id = {
       },
       {
         q: 'Apakah data saya dikirim ke server?',
-        a: 'Semua proses Ramzy berlangsung lokal di perangkat dan aplikasi tidak memakai tracker. Alat jaringan seperti speedtest, ping, dan DNS lookup tentu menjalankan pengujiannya lewat koneksimu, karena memang itu fungsinya.',
+        a: 'Semua proses aplikasi Ramzy berlangsung lokal di perangkat dan aplikasinya tidak memakai tracker. Alat jaringan seperti speedtest, ping, dan DNS lookup tentu menjalankan pengujiannya lewat koneksimu, karena memang itu fungsinya. Website ini sendiri memakai Vercel Analytics first-party tanpa cookie untuk statistik kunjungan.',
       },
       {
         q: 'Kenapa Ramzy tidak tersedia di Play Store?',
         a: 'Ramzy dibagikan lewat GitHub Releases. Developer belum menyampaikan alasan khusus soal Play Store, jadi halaman ini tidak menebaknya. Kalau penasaran, kamu bisa bertanya langsung di repositori GitHub.',
+      },
+      {
+        q: 'Bagaimana cara install dan update Ramzy?',
+        a: 'Download APK terbaru dari GitHub Releases, lalu izinkan install dari browser atau file manager kamu. Update berikutnya bisa langsung dari popup update di dalam aplikasi, atau install timpa APK versi baru; data dan pengaturanmu tetap aman karena tanda tangannya sama.',
+      },
+      {
+        q: 'HP apa saja yang bisa memakai Ramzy?',
+        a: 'Semua HP Android 8.0 ke atas. Ramzy memang dibuat ringan (APK di bawah 1 MB) untuk HP kentang dan RAM kecil, jadi tidak membebani perangkat yang justru sedang lemot.',
       },
       {
         q: 'Apakah semua fitur benar-benar gratis?',

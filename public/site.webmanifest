@@ -1,0 +1,16 @@
+{
+  "name": "Ramzy — RAM Manager & Focus Mode",
+  "short_name": "Ramzy",
+  "description": "RAM manager & Focus Mode Android gratis untuk HP lemot, tanpa root, tanpa iklan, open source.",
+  "lang": "id",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#FFF8E1",
+  "theme_color": "#FFC400",
+  "icons": [
+    { "src": "/assets/brand/favicon-64.png", "sizes": "64x64", "type": "image/png" },
+    { "src": "/assets/brand/ramzy-logo-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/brand/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}

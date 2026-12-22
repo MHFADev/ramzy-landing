@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url>
+    <loc>https://ramzyapp.vercel.app/</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://ramzyapp.vercel.app/assets/brand/og-image.png</image:loc>
+      <image:title>Ramzy — RAM Manager &amp; Focus Mode untuk Android</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://ramzyapp.vercel.app/assets/screens/dashboard.jpg</image:loc>
+      <image:title>Dashboard Ramzy: penggunaan RAM dan tombol Boost</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://ramzyapp.vercel.app/assets/screens/task-manager.jpg</image:loc>
+      <image:title>Task Manager Ramzy real-time</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://ramzyapp.vercel.app/assets/screens/focus-mode.jpg</image:loc>
+      <image:title>Focus Mode Ramzy</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://ramzyapp.vercel.app/assets/screens/more-features.jpg</image:loc>
+      <image:title>Fitur lain Ramzy</image:title>
+    </image:image>
+  </url>
+</urlset>
