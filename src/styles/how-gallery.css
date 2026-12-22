@@ -454,8 +454,8 @@
 /* Scroll-driven gallery: tall wrapper, sticky full-viewport stage.
    Page scroll progress moves the FlexCarousel across the 4 screenshots. */
 .gallery__scrollwrap {
-  height: 300vh;
-  height: 300dvh;
+  height: 180vh;
+  height: 180dvh;
   margin-top: var(--space-7);
 }
 

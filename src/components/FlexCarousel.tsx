@@ -892,12 +892,13 @@ export default function FlexCarousel({
       }
       if (scrollProgress !== null && !pointer.dragging) {
         /* Scroll-driven: page scroll maps linearly first->last item; pos
-           lerps toward the target so the lens bend reacts to velocity. */
+           lerps toward the target (tau ~60ms, near-direct finger coupling)
+           so the lens bend still reacts to velocity without perceptible lag. */
         const firstCenter = m.centers[0];
         const lastCenter = m.centers[n - 1];
         const targetPos = firstCenter + scrollProgress * (lastCenter - firstCenter);
         const prevPos = pos;
-        pos += (targetPos - pos) * (1 - Math.exp(-Math.min(rawDt, 0.25) * 7));
+        pos += (targetPos - pos) * (1 - Math.exp(-Math.min(rawDt, 0.25) * 16));
         if (Math.abs(targetPos - pos) < 0.05) pos = targetPos;
         else animating = true;
         vel = rawDt > 0 ? (pos - prevPos) / rawDt : 0;
