@@ -1,0 +1,42 @@
+/* Card primitives (src/components/ui/Card.tsx) — shadcn-style API,
+   Ramzy tokens. Mirrors the shadcn Card structure: rounded border
+   surface, header stack, content, footer row. */
+
+.ui-card {
+  background: var(--surface);
+  color: var(--ink);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-l);
+  box-shadow: 0 1px 2px rgb(17 17 17 / 0.06);
+}
+
+.ui-card__header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-5) var(--space-5) 0;
+}
+
+.ui-card__title {
+  font-size: var(--fs-lg);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.ui-card__description {
+  color: var(--ink-muted);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+
+.ui-card__content {
+  padding: var(--space-4) var(--space-5);
+}
+
+.ui-card__footer {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 0 var(--space-5) var(--space-5);
+}

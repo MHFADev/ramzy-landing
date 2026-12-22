@@ -9,6 +9,7 @@ import './styles/hero.css';
 import './styles/sections.css';
 import './styles/features.css';
 import './styles/how-gallery.css';
+import './styles/ui-card.css';
 import './styles/closing.css';
 
 const root = document.getElementById('root');

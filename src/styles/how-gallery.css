@@ -166,27 +166,186 @@
 
 .gallery__stage {
   min-width: 0;
+  --gallery-fade: 0px;
+}
+
+.gallery__stage.is-scrollable-right {
+  --gallery-fade-r: 56px;
+}
+
+.gallery__stage.is-scrollable-left {
+  --gallery-fade-l: 56px;
 }
 
 .gallery__track {
   display: flex;
   gap: var(--space-5);
-  padding: 0 0 var(--space-5);
+  padding: var(--space-2) 0 var(--space-5);
   overflow-x: auto;
   scroll-snap-type: x mandatory;
-  scrollbar-width: thin;
+  scroll-padding-left: var(--space-2);
+  scrollbar-width: none;
   overscroll-behavior-x: contain;
   -webkit-overflow-scrolling: touch;
+  cursor: grab;
+  mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 var(--gallery-fade-l, 0px),
+    #000 calc(100% - var(--gallery-fade-r, 0px)),
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 var(--gallery-fade-l, 0px),
+    #000 calc(100% - var(--gallery-fade-r, 0px)),
+    transparent 100%
+  );
+}
+
+.gallery__track::-webkit-scrollbar {
+  display: none;
+}
+
+.gallery__track.is-dragging {
+  scroll-snap-type: none;
+  cursor: grabbing;
+  user-select: none;
+}
+
+.gallery__track:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 4px;
+  border-radius: var(--radius-m);
 }
 
 .shot {
-  flex: 0 0 min(280px, 74vw);
+  flex: 0 0 min(300px, 78vw);
   scroll-snap-align: start;
+  animation: gallery-fade-in 0.7s var(--ease) both;
 }
 
-.shot figure {
+.shot:nth-child(2) { animation-delay: 70ms; }
+.shot:nth-child(3) { animation-delay: 140ms; }
+.shot:nth-child(4) { animation-delay: 210ms; }
+
+@keyframes gallery-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.shot__card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  transition:
+    border-color 200ms var(--ease),
+    transform 200ms var(--ease);
+}
+
+.shot__card:hover {
+  border-color: var(--accent);
+}
+
+.shot__head {
+  flex-direction: row;
+  align-items: baseline;
+  gap: var(--space-3);
+}
+
+.shot__index {
+  padding: 0.1rem 0.5rem;
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-radius: 999px;
+  font-size: var(--fs-xs);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.shot__content {
+  flex: 1;
+}
+
+.shot__foot {
+  align-items: flex-start;
+}
+
+.gallery__progress {
+  height: 4px;
+  margin-top: var(--space-2);
+  background: var(--line);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.gallery__progress span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  border-radius: inherit;
+  transform-origin: left center;
+  transition: transform 120ms linear;
+}
+
+.gallery__dots {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+.gallery__dot {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 999px;
   display: grid;
-  gap: var(--space-4);
+  place-items: center;
+  cursor: pointer;
+}
+
+.gallery__dot::after {
+  content: '';
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background: var(--line-strong);
+  opacity: 0.35;
+  transition:
+    opacity 160ms var(--ease),
+    width 200ms var(--ease),
+    background-color 160ms var(--ease);
+}
+
+.gallery__dot:hover::after {
+  opacity: 0.7;
+}
+
+.gallery__dot.is-active::after {
+  width: 26px;
+  background: var(--accent);
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shot {
+    animation: none;
+  }
+
+  .shot__card,
+  .gallery__progress span,
+  .gallery__dot::after {
+    transition: none;
+  }
 }
 
 .shot__frame {
@@ -239,20 +398,6 @@
   overflow-wrap: anywhere;
 }
 
-.shot figcaption {
-  display: grid;
-  gap: 0.2rem;
-  font-size: var(--fs-sm);
-}
-
-.shot figcaption strong {
-  font-size: var(--fs-base);
-  font-weight: 800;
-}
-
-.shot figcaption span {
-  color: var(--ink-muted);
-}
 
 @media (min-width: 900px) {
   .how__grid {
@@ -287,7 +432,4 @@
     top: calc(var(--nav-h) + 40px);
   }
 
-  .shot:nth-child(even) {
-    margin-top: 3.5rem;
-  }
 }
