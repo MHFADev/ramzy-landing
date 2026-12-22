@@ -6,7 +6,7 @@ import './FlexCarousel.css';
 
 /*
  * FlexCarousel — engine adapted from ReactBits (reactbits.dev/components/flex-carousel),
- * redesigned for Ramzy's identity: cards carry a thick ink phone-frame border
+ * redesigned for Ramzy's identity: cards carry an ink phone-frame bezel outside the screenshot
  * and a hard offset sticker shadow drawn in the shader (both bend with the
  * lens), and the caption is a left-aligned sticker card with segmented
  * progress instead of the original centered title + digit-reel counter.
@@ -245,21 +245,28 @@ float roundedBox(vec2 p, vec2 b, float r) {
 }
 
 void main() {
+  /* uSize is the OUTER card size. The bezel ring lives outside the image:
+     the screenshot occupies the inner rect edge-to-edge, uncropped and
+     uncovered, so its status bar and bottom nav stay fully readable. */
   float sd = roundedBox(vLocal, uSize * 0.5, min(uRadius, min(uSize.x, uSize.y) * 0.5));
   float mask = clamp(0.5 - sd * uDpr, 0.0, 1.0);
-  vec2 local = vLocal / uSize + 0.5;
-  float cardAspect = uSize.x / uSize.y;
+  vec2 innerSize = max(uSize - 2.0 * uBorderWidth, vec2(1.0));
+  float innerRadius = max(uRadius - uBorderWidth, 0.0);
+  float innerSd = roundedBox(vLocal, innerSize * 0.5, min(innerRadius, min(innerSize.x, innerSize.y) * 0.5));
+  vec2 local = vLocal / innerSize + 0.5;
+  float cardAspect = innerSize.x / innerSize.y;
   float imageAspect = uImage.x / max(uImage.y, 1.0);
-  vec2 scale = imageAspect > cardAspect ? vec2(cardAspect / imageAspect, 1.0) : vec2(1.0, imageAspect / cardAspect);
-  scale /= 1.08;
+  /* Contain, never cover: the whole screenshot is always sampled. */
+  vec2 scale = imageAspect > cardAspect ? vec2(1.0, imageAspect / cardAspect) : vec2(cardAspect / imageAspect, 1.0);
   vec2 uv = vec2(local.x, 1.0 - local.y);
   uv = (uv - 0.5) * scale + 0.5;
   uv.x += uShift * (1.0 - scale.x) * 0.5;
-  vec3 image = texture(tMap, uv).rgb;
-  vec3 color = mix(uPlaceholder, image, uReady);
-  /* Ramzy phone frame: thick ink border inside the rounded card edge. */
+  float inImage = step(0.0, uv.x) * step(uv.x, 1.0) * step(0.0, uv.y) * step(uv.y, 1.0);
+  vec3 image = texture(tMap, clamp(uv, 0.0, 1.0)).rgb;
+  vec3 color = mix(uPlaceholder, image, uReady * inImage);
+  /* Bezel ring: everything outside the inner rect, inside the outer edge. */
   float borderMix = uBorderWidth > 0.0
-    ? smoothstep(-uBorderWidth - 1.0, -uBorderWidth + 1.0, sd)
+    ? smoothstep(-1.0, 1.0, innerSd)
     : 0.0;
   color = mix(color, uBorderColor, borderMix);
   float alpha = mask * uAlpha;
@@ -479,7 +486,7 @@ export default function FlexCarousel({
         uDpr: { value: 1 },
         uPlaceholder: { value: [0.5, 0.5, 0.5] },
         uBorderColor: { value: [0.07, 0.07, 0.07] },
-        uBorderWidth: { value: 5 },
+        uBorderWidth: { value: 4 },
       },
     });
     cardProgram.setBlendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
@@ -1052,7 +1059,7 @@ export default function FlexCarousel({
         cardProgram.uniforms.uDpr.value = dpr;
         cardProgram.uniforms.uRadius.value = s.radius;
         cardProgram.uniforms.uBorderColor.value = frameColor;
-        cardProgram.uniforms.uBorderWidth.value = 5;
+        cardProgram.uniforms.uBorderWidth.value = 4;
         const shrink = 1 - clamp01(s.squeeze) * energy;
         interface Draw {
           i: number;
@@ -1095,9 +1102,12 @@ export default function FlexCarousel({
           const slot = slots[draw.i];
           /* Hard offset sticker shadow (Ramzy identity), drawn as a solid
              rounded quad behind the card so it bends with the lens too. */
+          const bezel = 4;
+          const outerW = draw.cw + bezel * 2;
+          const outerH = draw.ch + bezel * 2;
           cardProgram.uniforms.tMap.value = slot.texture;
-          cardProgram.uniforms.uRect.value = [draw.x + 11, draw.y + 13, draw.cw + 2, draw.ch + 2];
-          cardProgram.uniforms.uSize.value = [draw.cw, draw.ch];
+          cardProgram.uniforms.uRect.value = [draw.x + 11, draw.y + 13, outerW + 2, outerH + 2];
+          cardProgram.uniforms.uSize.value = [outerW, outerH];
           cardProgram.uniforms.uImage.value = slot.image;
           cardProgram.uniforms.uAlpha.value = draw.alpha;
           cardProgram.uniforms.uReady.value = 0;
@@ -1106,23 +1116,23 @@ export default function FlexCarousel({
           cardProgram.uniforms.uBorderWidth.value = 0;
           renderer.render({ scene: cardMesh, target, clear: first });
           first = false;
-          cardProgram.uniforms.uBorderWidth.value = 5;
+          cardProgram.uniforms.uBorderWidth.value = 4;
           cardProgram.uniforms.tMap.value = slot.texture;
-          cardProgram.uniforms.uRect.value = [draw.x, draw.y, draw.cw + 2, draw.ch + 2];
-          cardProgram.uniforms.uSize.value = [draw.cw, draw.ch];
+          cardProgram.uniforms.uRect.value = [draw.x, draw.y, outerW + 2, outerH + 2];
+          cardProgram.uniforms.uSize.value = [outerW, outerH];
           cardProgram.uniforms.uImage.value = slot.image;
           cardProgram.uniforms.uAlpha.value = draw.alpha;
           cardProgram.uniforms.uReady.value = slot.ready;
-          cardProgram.uniforms.uShift.value = reducedMotion ? 0 : Math.max(-1, Math.min(1, draw.rel / (width * 0.75)));
+          cardProgram.uniforms.uShift.value = 0; /* no parallax: screenshot stays fully inside the bezel */
           cardProgram.uniforms.uPlaceholder.value = slot.color;
           renderer.render({ scene: cardMesh, target, clear: first });
           first = false;
           instances.push({
             index: draw.i,
-            x0: draw.x - draw.cw / 2,
-            x1: draw.x + draw.cw / 2,
-            y0: draw.y - draw.ch / 2,
-            y1: draw.y + draw.ch / 2,
+            x0: draw.x - outerW / 2,
+            x1: draw.x + outerW / 2,
+            y0: draw.y - outerH / 2,
+            y1: draw.y + outerH / 2,
           });
         }
         if (first) {
