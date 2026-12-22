@@ -171,7 +171,7 @@ export const en: Dictionary = {
   screens: {
     eyebrow: 'Screenshots',
     title: 'This is what it looks like.',
-    intro: 'Four main screens. Swipe or use the arrow buttons to see them all.',
+    intro: 'Four main screens. Scroll down and they move with you.',
     regionLabel: 'Ramzy screenshot gallery',
     prev: 'Previous screen',
     next: 'Next screen',

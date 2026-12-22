@@ -1,11 +1,23 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import type { KeyboardEvent, PointerEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { ComponentType, KeyboardEvent, PointerEvent } from 'react';
 import { Icon } from './Icon';
 import { Reveal } from './Reveal';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from './ui/Card';
 import { useI18n } from '../i18n';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 import { assetPath, screenBases, screenExtensions } from '../data/links';
+import type { FlexCarouselApi, FlexCarouselItem, FlexCarouselProps } from './FlexCarousel';
+
+/*
+ * "Begini tampilan aslinya." gallery.
+ * Primary: ReactBits FlexCarousel (WebGL lens/bend effect), lazy-loaded only
+ * when the section approaches the viewport so ogl stays out of the initial
+ * bundle. It is SCROLL-DRIVEN (Hilmi's direction): a tall wrapper with a
+ * sticky stage maps page-scroll progress across the 4 screenshots — no manual
+ * card dragging. Fallback: the accessible DOM Card gallery below — used
+ * before the chunk loads, when WebGL2/ogl is unavailable, and for
+ * prefers-reduced-motion (normal height, no pinning).
+ */
 
 interface ShotImageProps {
   base: string;
@@ -45,13 +57,20 @@ function ShotImage({ base, alt, eager, emptyTitle, emptyHint }: ShotImageProps) 
   );
 }
 
-export function Gallery() {
-  const { t } = useI18n();
-  const s = t.screens;
+type ScreensCopy = ReturnType<typeof useI18n>['t']['screens'];
+
+interface DomGalleryProps {
+  s: ScreensCopy;
+  index: number;
+  onIndex: (index: number) => void;
+  registerScroll: (fn: ((next: number) => void) | null) => void;
+}
+
+/** Accessible horizontal-scroll Card gallery (fallback presentation). */
+function DomGallery({ s, index, onIndex, registerScroll }: DomGalleryProps) {
   const reduced = useReducedMotion();
   const trackRef = useRef<HTMLOListElement | null>(null);
   const dragRef = useRef<{ pointerId: number; startX: number; startScroll: number } | null>(null);
-  const [index, setIndex] = useState(0);
   const [progress, setProgress] = useState(0);
   const [edges, setEdges] = useState({ left: false, right: true });
   const [dragging, setDragging] = useState(false);
@@ -73,6 +92,11 @@ export function Gallery() {
   );
 
   useEffect(() => {
+    registerScroll(scrollToIndex);
+    return () => registerScroll(null);
+  }, [registerScroll, scrollToIndex]);
+
+  useEffect(() => {
     const track = trackRef.current;
     if (!track) return;
     let frame = 0;
@@ -90,7 +114,7 @@ export function Gallery() {
           nearest = i;
         }
       });
-      setIndex(nearest);
+      onIndex(nearest);
     };
     const onScroll = () => {
       cancelAnimationFrame(frame);
@@ -104,7 +128,7 @@ export function Gallery() {
       track.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
     };
-  }, []);
+  }, [onIndex]);
 
   const onKeyDown = (event: KeyboardEvent<HTMLOListElement>) => {
     if (event.key === 'ArrowRight') {
@@ -122,9 +146,7 @@ export function Gallery() {
     }
   };
 
-  /* Drag-to-scroll for mouse/pen. Touch keeps native swipe + snap:
-     pointer capture only starts for non-touch pointers so the browser
-     never fights the user's finger. */
+  /* Drag-to-scroll for mouse/pen. Touch keeps native swipe + snap. */
   const onPointerDown = (event: PointerEvent<HTMLOListElement>) => {
     if (event.pointerType === 'touch' || event.button !== 0) return;
     const track = trackRef.current;
@@ -150,7 +172,6 @@ export function Gallery() {
     if (!drag || event.pointerId !== drag.pointerId) return;
     dragRef.current = null;
     setDragging(false);
-    /* Snap to the nearest card after a drag, same as native swipe. */
     scrollToIndex(index);
   };
 
@@ -158,6 +179,180 @@ export function Gallery() {
     'gallery__stage' +
     (edges.left ? ' is-scrollable-left' : '') +
     (edges.right ? ' is-scrollable-right' : '');
+
+  return (
+    <div className={stageClass}>
+      <ol
+        className={'gallery__track' + (dragging ? ' is-dragging' : '')}
+        ref={trackRef}
+        tabIndex={0}
+        aria-label={s.regionLabel}
+        onKeyDown={onKeyDown}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={endDrag}
+        onPointerCancel={endDrag}
+      >
+        {s.items.map((item, i) => (
+          <li
+            className="shot"
+            key={item.name}
+            aria-label={s.slideLabel.replace('{n}', String(i + 1)).replace('{total}', String(total))}
+          >
+            <Card className="shot__card">
+              <CardHeader className="shot__head">
+                <span className="shot__index num" aria-hidden="true">
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                <CardTitle>{item.name}</CardTitle>
+              </CardHeader>
+              <CardContent className="shot__content">
+                <figure>
+                  <div className="shot__frame">
+                    <ShotImage
+                      base={screenBases[i]}
+                      alt={item.alt}
+                      eager={i === 0}
+                      emptyTitle={s.emptyTitle}
+                      emptyHint={s.emptyHint}
+                    />
+                  </div>
+                </figure>
+              </CardContent>
+              <CardFooter className="shot__foot">
+                <CardDescription>{item.caption}</CardDescription>
+              </CardFooter>
+            </Card>
+          </li>
+        ))}
+      </ol>
+
+      <div className="gallery__progress" aria-hidden="true">
+        <span style={{ transform: `scaleX(${progress})` }} />
+      </div>
+    </div>
+  );
+}
+
+export function Gallery() {
+  const { t } = useI18n();
+  const s = t.screens;
+  const reduced = useReducedMotion();
+  const total = s.items.length;
+  const [index, setIndex] = useState(0);
+  const [Flex, setFlex] = useState<ComponentType<FlexCarouselProps> | null>(null);
+  const [flexFailed, setFlexFailed] = useState(false);
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  const wrapRef = useRef<HTMLDivElement | null>(null);
+  const progressRef = useRef(0);
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const apiRef = useRef<FlexCarouselApi | null>(null);
+  const domScrollRef = useRef<((next: number) => void) | null>(null);
+
+  const useFlex = Flex !== null && !flexFailed && !reduced;
+  /* Tall scroll wrapper unless we know the fallback is permanent. */
+  const scrollMode = !reduced && !flexFailed;
+
+  /* Lazy-load the WebGL carousel chunk as the section nears the viewport. */
+  useEffect(() => {
+    if (reduced || Flex || flexFailed) return;
+    const stage = stageRef.current;
+    if (!stage) return;
+    let cancelled = false;
+    const load = () => {
+      import('./FlexCarousel')
+        .then((mod) => {
+          if (!cancelled) setFlex(() => mod.default);
+        })
+        .catch(() => {
+          if (!cancelled) setFlexFailed(true);
+        });
+    };
+    if (typeof IntersectionObserver === 'undefined') {
+      load();
+      return () => {
+        cancelled = true;
+      };
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          observer.disconnect();
+          load();
+        }
+      },
+      { rootMargin: '600px 0px' },
+    );
+    observer.observe(stage);
+    return () => {
+      cancelled = true;
+      observer.disconnect();
+    };
+  }, [reduced, Flex, flexFailed]);
+
+  /* Page scroll -> carousel progress (0 first screen, 1 last screen). */
+  useEffect(() => {
+    if (!scrollMode) return;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const wrap = wrapRef.current;
+      if (!wrap) return;
+      const rect = wrap.getBoundingClientRect();
+      const travel = rect.height - window.innerHeight;
+      const p = travel > 0 ? Math.min(1, Math.max(0, -rect.top / travel)) : 0;
+      progressRef.current = p;
+      setScrollProgress(p);
+      apiRef.current?.setProgress(p);
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, [scrollMode]);
+
+  /* Apply the current scroll progress as soon as the carousel mounts. */
+  useEffect(() => {
+    if (useFlex) apiRef.current?.setProgress(progressRef.current);
+  }, [useFlex]);
+
+  const flexItems = useMemo<FlexCarouselItem[]>(
+    () =>
+      s.items.map((item, i) => ({
+        /* dashboard has a webp twin; the rest are jpg only */
+        src: assetPath(`${screenBases[i]}.${i === 0 ? 'webp' : 'jpg'}`),
+        alt: item.alt,
+        title: item.name,
+        subtitle: item.caption,
+        aspect: 720 / 1612,
+      })),
+    [s.items],
+  );
+
+  const goTo = (next: number) => {
+    const clamped = Math.max(0, Math.min(total - 1, next));
+    if (scrollMode) {
+      const wrap = wrapRef.current;
+      if (!wrap) return;
+      const travel = wrap.offsetHeight - window.innerHeight;
+      const top = wrap.getBoundingClientRect().top + window.scrollY;
+      window.scrollTo({
+        top: top + (total > 1 ? clamped / (total - 1) : 0) * travel,
+        behavior: reduced ? 'auto' : 'smooth',
+      });
+    } else {
+      domScrollRef.current?.(clamped);
+    }
+  };
+  const goPrev = () => goTo(index - 1);
+  const goNext = () => goTo(index + 1);
 
   return (
     <section className="section gallery" id="screens" aria-labelledby="screens-title">
@@ -178,7 +373,7 @@ export function Gallery() {
               <button
                 type="button"
                 className="round-btn"
-                onClick={() => scrollToIndex(index - 1)}
+                onClick={goPrev}
                 disabled={index === 0}
                 aria-label={s.prev}
               >
@@ -187,7 +382,7 @@ export function Gallery() {
               <button
                 type="button"
                 className="round-btn"
-                onClick={() => scrollToIndex(index + 1)}
+                onClick={goNext}
                 disabled={index === total - 1}
                 aria-label={s.next}
               >
@@ -196,68 +391,97 @@ export function Gallery() {
             </div>
           </div>
         </Reveal>
+      </div>
 
-        <div className={stageClass}>
-          <ol
-            className={'gallery__track' + (dragging ? ' is-dragging' : '')}
-            ref={trackRef}
-            tabIndex={0}
-            aria-label={s.regionLabel}
-            onKeyDown={onKeyDown}
-            onPointerDown={onPointerDown}
-            onPointerMove={onPointerMove}
-            onPointerUp={endDrag}
-            onPointerCancel={endDrag}
-          >
-            {s.items.map((item, i) => (
-              <li
-                className="shot"
-                key={item.name}
-                aria-label={s.slideLabel.replace('{n}', String(i + 1)).replace('{total}', String(total))}
-              >
-                <Card className="shot__card">
-                  <CardHeader className="shot__head">
-                    <span className="shot__index num" aria-hidden="true">
-                      {String(i + 1).padStart(2, '0')}
+      <div
+        ref={wrapRef}
+        className={'gallery__scrollwrap' + (scrollMode ? '' : ' is-fallback')}
+      >
+        <div className="gallery__sticky" ref={stageRef}>
+          {useFlex && Flex ? (
+            <>
+              <div className="gallery__flex">
+                <Flex
+                  items={flexItems}
+                  preset="liquid"
+                  intro="rise"
+                  fit="natural"
+                  cardHeight={0.64}
+                  gap={18}
+                  radius={26}
+                  /* Screenshots carry UI text: keep the liquid bend tasteful
+                     vs the stock preset (bend .34 / dispersion .45 / tilt 62). */
+                  bend={0.2}
+                  dispersion={0.22}
+                  tilt={36}
+                  lensWidth={0.84}
+                  lensHeight={1.06}
+                  reach={0.34}
+                  squeeze={0.12}
+                  captions
+                  focusOnClick={false}
+                  interactive={false}
+                  autoplay={false}
+                  captureWheel={false}
+                  ariaLabel={s.regionLabel}
+                  formatLive={(label, active, count) =>
+                    `${label}, ${s.slideLabel.replace('{n}', String(active)).replace('{total}', String(count))}`
+                  }
+                  onChange={(next) => setIndex(next)}
+                  onUnavailable={() => setFlexFailed(true)}
+                  apiRef={apiRef}
+                />
+              </div>
+              {/* Real DOM images stay for SEO / screen readers; the canvas is decorative. */}
+              <ul className="sr-only">
+                {s.items.map((item, i) => (
+                  <li key={item.name}>
+                    <img
+                      src={assetPath(`${screenBases[i]}.${i === 0 ? 'webp' : 'jpg'}`)}
+                      alt={item.alt}
+                      width={720}
+                      height={1612}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <span>
+                      {item.name} — {item.caption}
                     </span>
-                    <CardTitle>{item.name}</CardTitle>
-                  </CardHeader>
-                  <CardContent className="shot__content">
-                    <figure>
-                      <div className="shot__frame">
-                        <ShotImage
-                          base={screenBases[i]}
-                          alt={item.alt}
-                          eager={i === 0}
-                          emptyTitle={s.emptyTitle}
-                          emptyHint={s.emptyHint}
-                        />
-                      </div>
-                    </figure>
-                  </CardContent>
-                  <CardFooter className="shot__foot">
-                    <CardDescription>{item.caption}</CardDescription>
-                  </CardFooter>
-                </Card>
-              </li>
-            ))}
-          </ol>
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : (
+            <div className="container">
+              <DomGallery
+                s={s}
+                index={index}
+                onIndex={setIndex}
+                registerScroll={(fn) => {
+                  domScrollRef.current = fn;
+                }}
+              />
+            </div>
+          )}
 
-          <div className="gallery__progress" aria-hidden="true">
-            <span style={{ transform: `scaleX(${progress})` }} />
-          </div>
-          <div className="gallery__dots">
+          <div className={'gallery__dots' + (scrollMode ? ' is-overlay' : ' container')}>
             {s.items.map((item, i) => (
               <button
                 key={item.name}
                 type="button"
                 className={'gallery__dot' + (i === index ? ' is-active' : '')}
-                onClick={() => scrollToIndex(i)}
+                onClick={() => goTo(i)}
                 aria-label={s.slideLabel.replace('{n}', String(i + 1)).replace('{total}', String(total))}
                 aria-current={i === index ? 'true' : undefined}
               />
             ))}
           </div>
+
+          {scrollMode && (
+            <div className="gallery__scrollprogress" aria-hidden="true">
+              <span style={{ transform: `scaleX(${scrollProgress})` }} />
+            </div>
+          )}
         </div>
       </div>
     </section>

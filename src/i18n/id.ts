@@ -169,7 +169,7 @@ export const id = {
   screens: {
     eyebrow: 'Screenshot',
     title: 'Begini tampilan aslinya.',
-    intro: 'Empat layar utama. Geser atau pakai tombol panah untuk melihat semuanya.',
+    intro: 'Empat layar utama. Scroll ke bawah, layarnya bergerak mengikuti.',
     regionLabel: 'Galeri screenshot Ramzy',
     prev: 'Layar sebelumnya',
     next: 'Layar berikutnya',
