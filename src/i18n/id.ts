@@ -35,7 +35,7 @@ export const id = {
     chips: ['APK <1 MB', 'Tanpa iklan', 'Open source', 'Android 8.0+'],
     chipsLabel: 'Ringkasan produk',
     phoneAlt:
-      'Tampilan Dashboard Ramzy: ring penggunaan RAM 69 persen, tombol Boost, Focus, Scan, dan Overlay, serta riwayat RAM sesi ini.',
+      'Tampilan Home Ramzy mode gelap: penggunaan RAM 67 persen, tombol Boost, Focus Mode standby, dan aktivitas RAM sesi ini.',
     boostTag: 'Boost satu ketuk',
     waveLabel: 'Garis riwayat RAM, elemen identitas Ramzy',
   },
@@ -180,23 +180,23 @@ export const id = {
     items: [
       {
         name: 'Dashboard',
-        caption: 'Ring RAM, tombol Boost, Focus, Scan, dan Overlay, plus riwayat RAM sesi ini.',
-        alt: 'Screenshot Dashboard Ramzy dengan ring penggunaan RAM dan riwayat RAM sesi ini.',
+        caption: 'Penggunaan RAM 67%, tombol Boost, Focus Mode standby, proses berjalan, dan aktivitas RAM sesi ini.',
+        alt: 'Screenshot Home Ramzy mode gelap dengan penggunaan RAM 67 persen dan tombol Boost.',
       },
       {
         name: 'Task Manager',
-        caption: 'Aplikasi berjalan diurutkan dari RAM terbesar, dengan End Task, whitelist, dan bekukan.',
+        caption: '56 proses diurutkan dari RAM terbesar, filter All/User Apps/System/Whitelist, dan End Task.',
         alt: 'Screenshot Task Manager Ramzy berisi daftar aplikasi berdasarkan penggunaan RAM.',
       },
       {
         name: 'Focus Mode',
-        caption: 'Mulai Focus Mode, buka pengaturan fokus, dan pilih aplikasi atau game yang difokuskan.',
-        alt: 'Screenshot Focus Mode Ramzy: tombol Mulai Focus Mode dan daftar aplikasi fokus seperti game dan aplikasi pilihan.',
+        caption: 'Focus Mode standby, Main Focus Mode, sesi fokus terjadwal, dan 5 aplikasi fokus.',
+        alt: 'Screenshot Focus Mode Ramzy mode gelap: standby, Main Focus Mode, sesi terjadwal, dan aplikasi fokus.',
       },
       {
-        name: 'More Features',
-        caption: 'Keamanan, Cas & Panas, Hapus Bawaan HP, dan Pengaturan.',
-        alt: 'Screenshot halaman Lainnya di Ramzy: Keamanan, Cas & Panas, Hapus Bawaan HP, dan Pengaturan.',
+        name: 'Pengaturan',
+        caption: 'Tema tampilan, bahasa, widget Home, whitelist, DPI, serta setup & izin.',
+        alt: 'Screenshot Settings Ramzy mode gelap: Appearance, Apps & permissions, dan Data & diagnostics.',
       },
     ],
   },

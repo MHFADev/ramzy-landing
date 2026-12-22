@@ -11,9 +11,9 @@ export function PhoneMockup({ alt, eager = false, className = '' }: PhoneMockupP
     <div className={`phone ${className}`.trim()}>
       <div className="phone__screen">
         <picture>
-          <source srcSet={assetPath('assets/screens/dashboard.webp')} type="image/webp" />
+          <source srcSet={assetPath('assets/screens/dashboard-v419.webp')} type="image/webp" />
           <img
-            src={assetPath('assets/screens/dashboard.jpg')}
+            src={assetPath('assets/screens/dashboard-v419.webp')}
             alt={alt}
             width={720}
             height={1612}

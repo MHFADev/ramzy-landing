@@ -37,7 +37,7 @@ export const en: Dictionary = {
     chips: ['APK <1 MB', 'No ads', 'Open source', 'Android 8.0+'],
     chipsLabel: 'Product summary',
     phoneAlt:
-      'Ramzy Dashboard: a RAM usage ring at 69 percent, Boost, Focus, Scan and Overlay buttons, and this session\'s RAM history.',
+      'Ramzy Home in dark mode: RAM usage at 67 percent, Boost button, Focus Mode standby, and this session\'s RAM activity.',
     boostTag: 'One-tap Boost',
     waveLabel: 'RAM history line, a Ramzy identity element',
   },
@@ -182,23 +182,23 @@ export const en: Dictionary = {
     items: [
       {
         name: 'Dashboard',
-        caption: 'RAM ring, Boost, Focus, Scan and Overlay buttons, plus this session\'s RAM history.',
-        alt: 'Ramzy Dashboard screenshot with the RAM usage ring and this session\'s RAM history.',
+        caption: 'RAM usage at 67%, Boost button, Focus Mode standby, running processes, and session RAM activity.',
+        alt: 'Ramzy Home screenshot in dark mode with RAM usage at 67 percent and the Boost button.',
       },
       {
         name: 'Task Manager',
-        caption: 'Running apps sorted by RAM use, with End Task, whitelist and freeze.',
+        caption: '56 processes sorted by highest RAM, All/User Apps/System/Whitelist filters, and End Task.',
         alt: 'Ramzy Task Manager screenshot listing apps by RAM usage.',
       },
       {
         name: 'Focus Mode',
-        caption: 'Start Focus Mode, open focus settings, and pick the app or game to focus on.',
-        alt: 'Ramzy Focus Mode screenshot: the Start Focus Mode button and a list of focus apps such as games.',
+        caption: 'Focus Mode standby, Main Focus Mode, scheduled focus session, and 5 focus apps.',
+        alt: 'Ramzy Focus Mode screenshot in dark mode: standby, Main Focus Mode, scheduled session, and focus apps.',
       },
       {
-        name: 'More Features',
-        caption: 'Security, Charge & Heat, Remove Phone Bloat, and Settings.',
-        alt: 'Ramzy More screen: Security, Charge & Heat, Remove Phone Bloat, and Settings.',
+        name: 'Settings',
+        caption: 'Appearance theme, language, Home widget, whitelist, DPI, and setup & permissions.',
+        alt: 'Ramzy Settings screenshot in dark mode: Appearance, Apps & permissions, and Data & diagnostics.',
       },
     ],
   },

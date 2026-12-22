@@ -38,7 +38,7 @@ function ShotImage({ base, alt, eager, emptyTitle, emptyHint }: ShotImageProps) 
         <Icon name="download" size={28} />
         <strong>{emptyTitle}</strong>
         <span>{emptyHint}</span>
-        <code>{`${base}.jpg`}</code>
+        <code>{`${base}.webp`}</code>
       </div>
     );
   }
@@ -326,8 +326,7 @@ export function Gallery() {
   const flexItems = useMemo<FlexCarouselItem[]>(
     () =>
       s.items.map((item, i) => ({
-        /* dashboard has a webp twin; the rest are jpg only */
-        src: assetPath(`${screenBases[i]}.${i === 0 ? 'webp' : 'jpg'}`),
+        src: assetPath(`${screenBases[i]}.webp`),
         alt: item.alt,
         title: item.name,
         subtitle: item.caption,
@@ -457,7 +456,7 @@ export function Gallery() {
                 {s.items.map((item, i) => (
                   <li key={item.name}>
                     <img
-                      src={assetPath(`${screenBases[i]}.${i === 0 ? 'webp' : 'jpg'}`)}
+                      src={assetPath(`${screenBases[i]}.webp`)}
                       alt={item.alt}
                       width={720}
                       height={1612}

@@ -9,13 +9,13 @@ export const assetPath = (path: string): string =>
   `${import.meta.env.BASE_URL}${path.replace(/^\//, '')}`;
 
 export const screenBases = [
-  'assets/screens/dashboard',
-  'assets/screens/task-manager',
-  'assets/screens/focus-mode',
-  'assets/screens/more-features',
+  'assets/screens/dashboard-v419',
+  'assets/screens/task-manager-v419',
+  'assets/screens/focus-mode-v419',
+  'assets/screens/settings-v419',
 ] as const;
 
-export const screenExtensions = ['jpg', 'png', 'webp'] as const;
+export const screenExtensions = ['webp'] as const;
 
 export const brandAssets = {
   logo: 'assets/brand/ramzy-logo.png',
