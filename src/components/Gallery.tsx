@@ -398,6 +398,24 @@ export function Gallery() {
         className={'gallery__scrollwrap' + (scrollMode ? '' : ' is-fallback')}
       >
         <div className="gallery__sticky" ref={stageRef}>
+          {scrollMode && (
+            <>
+              {/* Hero-motif banana block + ghost word: the stage is Ramzy's,
+                  not a generic black void. */}
+              <div className="gallery__block" aria-hidden="true" />
+              <p className="gallery__ghost" aria-hidden="true">
+                RAMZY
+              </p>
+              <p
+                className="gallery__scrollhint"
+                aria-hidden="true"
+                style={{ opacity: scrollProgress > 0.03 ? 0 : 1 }}
+              >
+                {s.scrollHint}
+                <Icon name="chevronDown" size={16} />
+              </p>
+            </>
+          )}
           {useFlex && Flex ? (
             <>
               <div className="gallery__flex">
@@ -407,13 +425,15 @@ export function Gallery() {
                   intro="rise"
                   fit="natural"
                   cardHeight={0.64}
-                  gap={18}
-                  radius={26}
-                  /* Screenshots carry UI text: keep the liquid bend tasteful
-                     vs the stock preset (bend .34 / dispersion .45 / tilt 62). */
-                  bend={0.2}
-                  dispersion={0.22}
-                  tilt={36}
+                  gap={22}
+                  radius={34}
+                  /* Ramzy signature: calmer than the stock liquid preset
+                     (bend .34 / dispersion .45 / tilt 62) so screenshot UI
+                     text stays readable; identity comes from the ink phone
+                     frame + hard sticker shadow drawn in the shader. */
+                  bend={0.17}
+                  dispersion={0.16}
+                  tilt={28}
                   lensWidth={0.84}
                   lensHeight={1.06}
                   reach={0.34}
@@ -464,7 +484,8 @@ export function Gallery() {
             </div>
           )}
 
-          <div className={'gallery__dots' + (scrollMode ? ' is-overlay' : ' container')}>
+          {!scrollMode && (
+          <div className="gallery__dots container">
             {s.items.map((item, i) => (
               <button
                 key={item.name}
@@ -476,11 +497,6 @@ export function Gallery() {
               />
             ))}
           </div>
-
-          {scrollMode && (
-            <div className="gallery__scrollprogress" aria-hidden="true">
-              <span style={{ transform: `scaleX(${scrollProgress})` }} />
-            </div>
           )}
         </div>
       </div>

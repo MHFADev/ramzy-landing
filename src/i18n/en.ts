@@ -176,6 +176,7 @@ export const en: Dictionary = {
     prev: 'Previous screen',
     next: 'Next screen',
     slideLabel: 'Screen {n} of {total}',
+    scrollHint: 'Scroll down',
     emptyTitle: 'Screenshot not added yet',
     emptyHint: 'Save the file at',
     items: [

@@ -5,12 +5,13 @@ import { Renderer, Program, Mesh, Triangle, Plane, Texture, RenderTarget } from 
 import './FlexCarousel.css';
 
 /*
- * FlexCarousel — ported from ReactBits (reactbits.dev/components/flex-carousel)
- * to TypeScript for the Ramzy landing. Shader/engine logic is faithful to the
- * original; adaptations: no Unsplash defaults (items are required), localized
- * aria label / live text, an onUnavailable callback so the gallery can fall
- * back to the DOM version when WebGL2 is missing, and a small imperative API
- * (next/prev/goTo) so the section's arrow buttons and dots keep working.
+ * FlexCarousel — engine adapted from ReactBits (reactbits.dev/components/flex-carousel),
+ * redesigned for Ramzy's identity: cards carry a thick ink phone-frame border
+ * and a hard offset sticker shadow drawn in the shader (both bend with the
+ * lens), and the caption is a left-aligned sticker card with segmented
+ * progress instead of the original centered title + digit-reel counter.
+ * No Unsplash defaults (items are required), localized aria label / live
+ * text, onUnavailable fallback hook, imperative API for section controls.
  */
 
 export interface FlexCarouselItem {
@@ -232,6 +233,8 @@ uniform float uReady;
 uniform float uShift;
 uniform float uDpr;
 uniform vec3 uPlaceholder;
+uniform vec3 uBorderColor;
+uniform float uBorderWidth;
 in vec2 vUv;
 in vec2 vLocal;
 out vec4 fragColor;
@@ -254,6 +257,11 @@ void main() {
   uv.x += uShift * (1.0 - scale.x) * 0.5;
   vec3 image = texture(tMap, uv).rgb;
   vec3 color = mix(uPlaceholder, image, uReady);
+  /* Ramzy phone frame: thick ink border inside the rounded card edge. */
+  float borderMix = uBorderWidth > 0.0
+    ? smoothstep(-uBorderWidth - 1.0, -uBorderWidth + 1.0, sd)
+    : 0.0;
+  color = mix(color, uBorderColor, borderMix);
   float alpha = mask * uAlpha;
   fragColor = vec4(color * alpha, alpha);
 }
@@ -337,25 +345,6 @@ void main() {
   fragColor = color * uSceneAlpha;
 }
 `;
-
-function Digits({ value }: { value: number }) {
-  return (
-    <span className="flex-carousel__digits">
-      {String(value)
-        .padStart(2, '0')
-        .split('')
-        .map((digit, index) => (
-          <span key={index} className="flex-carousel__digit">
-            <span className="flex-carousel__reel" style={{ transform: `translateY(${-Number(digit) * 10}%)` }}>
-              {'0123456789'.split('').map((n) => (
-                <span key={n}>{n}</span>
-              ))}
-            </span>
-          </span>
-        ))}
-    </span>
-  );
-}
 
 export default function FlexCarousel({
   items,
@@ -489,6 +478,8 @@ export default function FlexCarousel({
         uShift: { value: 0 },
         uDpr: { value: 1 },
         uPlaceholder: { value: [0.5, 0.5, 0.5] },
+        uBorderColor: { value: [0.07, 0.07, 0.07] },
+        uBorderWidth: { value: 5 },
       },
     });
     cardProgram.setBlendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
@@ -530,6 +521,26 @@ export default function FlexCarousel({
     });
 
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+
+    /* Ramzy sticker frame: border/shadow colors come from CSS custom
+       properties so light/dark themes restyle the WebGL cards too. */
+    const parseColor = (value: string, fallback: number[]): number[] => {
+      const hex = value.trim().replace('#', '');
+      if (/^[0-9a-f]{6}$/i.test(hex)) {
+        return [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+      }
+      const rgb = value.match(/\d+(\.\d+)?/g);
+      if (rgb && rgb.length >= 3) return rgb.slice(0, 3).map((v) => Number(v) / 255);
+      return fallback;
+    };
+    let frameColor = [0.07, 0.07, 0.07];
+    let shadowColor = [0.07, 0.07, 0.07];
+    const readFrameColors = () => {
+      const styles = getComputedStyle(container);
+      frameColor = parseColor(styles.getPropertyValue('--ramzy-card-border'), frameColor);
+      shadowColor = parseColor(styles.getPropertyValue('--ramzy-card-shadow'), shadowColor);
+    };
+    readFrameColors();
     const anisotropy = renderer.getExtension('EXT_texture_filter_anisotropic') ? 8 : 0;
 
     let slots: Slot[] = [];
@@ -1040,6 +1051,8 @@ export default function FlexCarousel({
         cardProgram.uniforms.uResolution.value = [width, height];
         cardProgram.uniforms.uDpr.value = dpr;
         cardProgram.uniforms.uRadius.value = s.radius;
+        cardProgram.uniforms.uBorderColor.value = frameColor;
+        cardProgram.uniforms.uBorderWidth.value = 5;
         const shrink = 1 - clamp01(s.squeeze) * energy;
         interface Draw {
           i: number;
@@ -1080,6 +1093,20 @@ export default function FlexCarousel({
         let first = true;
         for (const draw of draws) {
           const slot = slots[draw.i];
+          /* Hard offset sticker shadow (Ramzy identity), drawn as a solid
+             rounded quad behind the card so it bends with the lens too. */
+          cardProgram.uniforms.tMap.value = slot.texture;
+          cardProgram.uniforms.uRect.value = [draw.x + 11, draw.y + 13, draw.cw + 2, draw.ch + 2];
+          cardProgram.uniforms.uSize.value = [draw.cw, draw.ch];
+          cardProgram.uniforms.uImage.value = slot.image;
+          cardProgram.uniforms.uAlpha.value = draw.alpha;
+          cardProgram.uniforms.uReady.value = 0;
+          cardProgram.uniforms.uShift.value = 0;
+          cardProgram.uniforms.uPlaceholder.value = shadowColor;
+          cardProgram.uniforms.uBorderWidth.value = 0;
+          renderer.render({ scene: cardMesh, target, clear: first });
+          first = false;
+          cardProgram.uniforms.uBorderWidth.value = 5;
           cardProgram.uniforms.tMap.value = slot.texture;
           cardProgram.uniforms.uRect.value = [draw.x, draw.y, draw.cw + 2, draw.ch + 2];
           cardProgram.uniforms.uSize.value = [draw.cw, draw.ch];
@@ -1356,6 +1383,15 @@ export default function FlexCarousel({
 
     const resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(container);
+    const themeObserver = new MutationObserver(() => {
+      readFrameColors();
+      dirty = true;
+      start();
+    });
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    });
     const intersectionObserver = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
       start();
@@ -1416,6 +1452,7 @@ export default function FlexCarousel({
       cancelAnimationFrame(raf);
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
+      themeObserver.disconnect();
       container.removeEventListener('pointerdown', onPointerDown);
       container.removeEventListener('pointermove', onPointerMove);
       container.removeEventListener('pointerup', onPointerUp);
@@ -1455,15 +1492,35 @@ export default function FlexCarousel({
     >
       {captions && current && revealed && (
         <div className="flex-carousel__caption" aria-hidden="true">
-          <span key={active} className="flex-carousel__title">
-            {current.title || current.alt}
-            {current.subtitle && <span className="flex-carousel__subtitle">{current.subtitle}</span>}
-          </span>
-          <span className="flex-carousel__count" data-hidden={focusOpen ? '' : undefined}>
-            <Digits value={active + 1} />
-            <span className="flex-carousel__slash">/</span>
-            <span>{String(list.length).padStart(2, '0')}</span>
-          </span>
+          <div className="flex-carousel__caption-card">
+            <div className="flex-carousel__caption-head">
+              <span className="flex-carousel__index num">
+                {String(active + 1).padStart(2, '0')}
+              </span>
+              <span key={active} className="flex-carousel__title">
+                {current.title || current.alt}
+              </span>
+            </div>
+            {current.subtitle && (
+              <p key={`sub-${active}`} className="flex-carousel__subtitle">
+                {current.subtitle}
+              </p>
+            )}
+            <div
+              className="flex-carousel__segments"
+              data-hidden={focusOpen ? '' : undefined}
+            >
+              {list.map((item, i) => (
+                <span
+                  key={item.src}
+                  className={
+                    'flex-carousel__segment' +
+                    (i < active ? ' is-done' : i === active ? ' is-active' : '')
+                  }
+                />
+              ))}
+            </div>
+          </div>
         </div>
       )}
       <div className="flex-carousel__live" aria-live="polite" aria-atomic="true">

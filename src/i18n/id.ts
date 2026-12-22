@@ -174,6 +174,7 @@ export const id = {
     prev: 'Layar sebelumnya',
     next: 'Layar berikutnya',
     slideLabel: 'Layar {n} dari {total}',
+    scrollHint: 'Scroll ke bawah',
     emptyTitle: 'Screenshot belum dipasang',
     emptyHint: 'Simpan file di',
     items: [
